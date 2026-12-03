@@ -206,3 +206,36 @@ def cmd_search(args) -> int:
     return 0
 
 
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="docsearch",
+        description="Local document search engine with an inverted index.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_index = sub.add_parser("index", help="build an index from a folder")
+    p_index.add_argument("folder", help="folder of .md/.txt files to index")
+    p_index.add_argument("--index-file", default=DEFAULT_INDEX_FILE,
+                         help=f"where to save the index "
+                              f"(default: {DEFAULT_INDEX_FILE})")
+    p_index.set_defaults(func=cmd_index)
+
+    p_search = sub.add_parser("search", help="search the indexed documents")
+    p_search.add_argument("query", help="search query, e.g. \"docker containers\"")
+    p_search.add_argument("--index-file", default=DEFAULT_INDEX_FILE,
+                          help=f"index file to read "
+                               f"(default: {DEFAULT_INDEX_FILE})")
+    p_search.add_argument("--folder", default="docs",
+                          help="folder the indexed files live in, used to "
+                               "read snippets (default: docs)")
+    p_search.set_defaults(func=cmd_search)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
